@@ -1,6 +1,6 @@
-   build/
-   .pio/
-   .vscode/
-   *.exe
-   *.o
-   *.a
+build/
+.pio/
+.vscode/
+*.exe
+*.o
+*.a
