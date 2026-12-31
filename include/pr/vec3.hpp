@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 #include <ostream>
 
 namespace pr {
@@ -15,6 +16,40 @@ public:
   void setX(double value) { x_ = value; }
   void setY(double value) { y_ = value; }
   void setZ(double value) { z_ = value; }
+
+  bool isApprox(const Vec3 &rhs, double eps = 1e-9) const {
+    Vec3 buffer = rhs - *this;
+    return ((std::abs(buffer.x_) < eps) && (std::abs(buffer.y_) < eps) &&
+            (std::abs(buffer.z_) < eps));
+  }
+
+  double dot(const Vec3 &rhs) const {
+    double result = (x_ * rhs.x_);
+    result += (y_ * rhs.y_);
+    result += (z_ * rhs.z_);
+    return result;
+  }
+
+  double normSquared() const { return dot(*this); }
+
+  double norm() const { return std::sqrt(normSquared()); }
+
+  Vec3 operator/(const double scalar) const {
+    if (scalar == 0) {
+      throw std::invalid_argument("Division by 0");
+    }
+    return *this * (1 / scalar);
+  }
+
+  Vec3 normalized() const { return *this / norm(); }
+
+  Vec3 cross(const Vec3 &rhs) const {
+    Vec3 vector;
+    vector.x_ = y_ * rhs.z_ - z_ * rhs.y_;
+    vector.y_ = -(x_ * rhs.z_ - z_ * rhs.x_);
+    vector.z_ = x_ * rhs.y_ - y_ * rhs.x_;
+    return vector;
+  }
 
   Vec3 &operator+=(const Vec3 &rhs) {
     x_ += rhs.x_;
@@ -64,8 +99,8 @@ public:
 
   Vec3 operator-() const { return *this * -1.0; }
 
-  friend std::ostream &operator<<(std::ostream &rhs, const Vec3 &lhs) {
-    return (rhs << lhs.x() << ' ' << lhs.y() << ' ' << lhs.z());
+  friend std::ostream &operator<<(std::ostream &lhs, const Vec3 &rhs) {
+    return (lhs << rhs.x() << ' ' << rhs.y() << ' ' << rhs.z());
   }
 
 private:
