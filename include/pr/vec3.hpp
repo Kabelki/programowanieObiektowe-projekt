@@ -1,40 +1,47 @@
 #pragma once
 #include <cmath>
 #include <ostream>
+#include <stdexcept>
+#include <type_traits>
+#include <limits>
+
 
 namespace pr {
+
+template <typename T>
 class Vec3 {
+static_assert(std::is_floating_point_v<T>, "Vec3 requires a floteing point number");
 public:
   Vec3() = default;
-  Vec3(double x, double y, double z) : x_{x}, y_{y}, z_{z} {}
-  explicit Vec3(double value) : x_{value}, y_{value}, z_{value} {}
+  Vec3(T x, T y, T z) : x_{x}, y_{y}, z_{z} {}
+  explicit Vec3(T value) : x_{value}, y_{value}, z_{value} {}
 
-  double x() const { return x_; }
-  double y() const { return y_; }
-  double z() const { return z_; }
+  T x() const { return x_; }
+  T y() const { return y_; }
+  T z() const { return z_; }
 
-  void setX(double value) { x_ = value; }
-  void setY(double value) { y_ = value; }
-  void setZ(double value) { z_ = value; }
+  void setX(T value) { x_ = value; }
+  void setY(T value) { y_ = value; }
+  void setZ(T value) { z_ = value; }
 
-  bool isApprox(const Vec3 &rhs, double eps = 1e-9) const {
+  bool isApprox(const Vec3 &rhs, T eps = std::numeric_limits<T>::epsilon()*100 ) const {
     Vec3 buffer = rhs - *this;
     return ((std::abs(buffer.x_) < eps) && (std::abs(buffer.y_) < eps) &&
             (std::abs(buffer.z_) < eps));
   }
 
-  double dot(const Vec3 &rhs) const {
-    double result = (x_ * rhs.x_);
+  T dot(const Vec3 &rhs) const {
+    T result = (x_ * rhs.x_);
     result += (y_ * rhs.y_);
     result += (z_ * rhs.z_);
     return result;
   }
 
-  double normSquared() const { return dot(*this); }
+  T normSquared() const { return dot(*this); }
 
-  double norm() const { return std::sqrt(normSquared()); }
+  T norm() const { return std::hypot(x_, y_, z_); }
 
-  Vec3 operator/(const double scalar) const {
+  Vec3 operator/(const T scalar) const {
     if (scalar == 0) {
       throw std::invalid_argument("Division by 0");
     }
@@ -76,19 +83,19 @@ public:
     return buffer -= rhs;
   }
 
-  Vec3 &operator*=(double scalar) {
+  Vec3 &operator*=(T scalar) {
     x_ *= scalar;
     y_ *= scalar;
     z_ *= scalar;
     return *this;
   }
 
-  friend Vec3 operator*(double scalar, const Vec3 &rhs) {
+  friend Vec3 operator*(T scalar, const Vec3 &rhs) {
     Vec3 buffer = rhs;
     return buffer *= scalar;
   }
 
-  friend Vec3 operator*(const Vec3 &lhs, double scalar) {
+  friend Vec3 operator*(const Vec3 &lhs, T scalar) {
     Vec3 buffer = lhs;
     return buffer *= scalar;
   }
@@ -97,15 +104,15 @@ public:
     return (x_ == rhs.x_ && y_ == rhs.y_ && z_ == rhs.z_);
   }
 
-  Vec3 operator-() const { return *this * -1.0; }
+  Vec3 operator-() const { return *this * T{-1.0}; }
 
   friend std::ostream &operator<<(std::ostream &lhs, const Vec3 &rhs) {
     return (lhs << rhs.x() << ' ' << rhs.y() << ' ' << rhs.z());
   }
 
 private:
-  double x_ = 0.0;
-  double y_ = 0.0;
-  double z_ = 0.0;
+  T x_{};
+  T y_{};
+  T z_{};
 };
 } // namespace pr
