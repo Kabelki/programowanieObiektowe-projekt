@@ -1,30 +1,31 @@
 #pragma once
 #include <cmath>
+#include <limits>
 #include <ostream>
 #include <stdexcept>
 #include <type_traits>
-#include <limits>
-
 
 namespace pr {
 
-template <typename T>
-class Vec3 {
-static_assert(std::is_floating_point_v<T>, "Vec3 requires a floteing point number");
-public:
-  Vec3() = default;
-  Vec3(T x, T y, T z) : x_{x}, y_{y}, z_{z} {}
-  explicit Vec3(T value) : x_{value}, y_{value}, z_{value} {}
+template <typename T> class Vec3 {
+  static_assert(std::is_floating_point_v<T>,
+                "Vec3 requires a floteing point number");
 
-  T x() const { return x_; }
-  T y() const { return y_; }
-  T z() const { return z_; }
+public:
+  constexpr Vec3() = default;
+  constexpr Vec3(T x, T y, T z) : x_{x}, y_{y}, z_{z} {}
+  constexpr explicit Vec3(T value) : x_{value}, y_{value}, z_{value} {}
+
+  constexpr T x() const { return x_; }
+  constexpr T y() const { return y_; }
+  constexpr T z() const { return z_; }
 
   void setX(T value) { x_ = value; }
   void setY(T value) { y_ = value; }
   void setZ(T value) { z_ = value; }
 
-  bool isApprox(const Vec3 &rhs, T eps = std::numeric_limits<T>::epsilon()*100 ) const {
+  bool isApprox(const Vec3 &rhs,
+                T eps = std::numeric_limits<T>::epsilon() * 100) const {
     Vec3 buffer = rhs - *this;
     return ((std::abs(buffer.x_) < eps) && (std::abs(buffer.y_) < eps) &&
             (std::abs(buffer.z_) < eps));

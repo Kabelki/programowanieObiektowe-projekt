@@ -1,4 +1,5 @@
 #include "vec3.hpp"
+#include "quaternion.hpp"
 #include <iostream>
 
 using namespace pr;
@@ -48,6 +49,18 @@ int main() {
   } catch (const std::invalid_argument &e) {
     std::cout << "Error: " << e.what() << '\n';
   }
+
+
+  //Testing basic quaternion capability
+  Quaternion<float> quat;
+  std::cout << "Default constructor: "<< quat << '\n';
+
+
+  std::cout << "Quaternins addition: " << (Quaternion<double>{1.0, Vec3<double>{1, 1, 1}} += Quaternion<double>{0.5, Vec3<double>{1, -1.5, 1}}) << '\n';
+  std::cout << "Quaternions substraction: " << (Quaternion<double>{1.0, Vec3<double>{1, 1, 1}} -= Quaternion<double>{0.5, Vec3<double>{1, -1.5, 1}}) << '\n';
+  std::cout << "Quaternions scalar multiplication: " << (Quaternion<double>{1.0, Vec3<double>{1, 1, 1}} *= 2) << '\n';
+
+  
 
 
 }
